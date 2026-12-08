@@ -1,0 +1,5 @@
+### Try these with the REST Client extension (click "Send Request")
+GET http://localhost:3000/api/hello
+
+###
+GET http://localhost:3000/api/health
