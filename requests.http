@@ -1,5 +1,96 @@
-### Try these with the REST Client extension (click "Send Request")
-GET http://localhost:3000/api/hello
+# Try these with the REST Client extension: click "Send Request" above each one.
+# Run `npm run seed` first to get sample doctors and patients.
+@api = http://localhost:3001/api
 
-###
-GET http://localhost:3000/api/health
+### Health (shows whether the database is connected)
+GET {{api}}/health
+
+### ---------- Patients ----------
+
+### List / search patients
+GET {{api}}/patients?search=murphy
+
+### Create a patient
+# @name newPatient
+POST {{api}}/patients
+Content-Type: application/json
+
+{
+  "firstName": "Aisling",
+  "lastName": "Brennan",
+  "dateOfBirth": "1990-05-14",
+  "gender": "female",
+  "phone": "087 999 8888",
+  "email": "aisling.brennan@example.com",
+  "address": { "line1": "7 Quay Street", "town": "Sligo", "county": "Sligo", "eircode": "F91 K2L3" }
+}
+
+### Get the patient just created
+GET {{api}}/patients/{{newPatient.response.body.$._id}}
+
+### Update a patient
+PATCH {{api}}/patients/{{newPatient.response.body.$._id}}
+Content-Type: application/json
+
+{ "phone": "087 000 1111" }
+
+### ---------- Doctors ----------
+
+### List doctors
+# @name doctors
+GET {{api}}/doctors?active=true
+
+### Free slots for the first doctor (change the date to a weekday in the future)
+GET {{api}}/doctors/{{doctors.response.body.$.items[0]._id}}/slots?date=2026-12-14
+
+### ---------- Appointments ----------
+
+### Book the new patient with the first doctor (use a start time from the slots above)
+# @name booking
+POST {{api}}/appointments
+Content-Type: application/json
+
+{
+  "patient": "{{newPatient.response.body.$._id}}",
+  "doctor": "{{doctors.response.body.$.items[0]._id}}",
+  "start": "2026-12-14T10:00:00",
+  "type": "consultation",
+  "reason": "Persistent cough"
+}
+
+### Same time again: should fail with 409 (double booking)
+POST {{api}}/appointments
+Content-Type: application/json
+
+{
+  "patient": "{{newPatient.response.body.$._id}}",
+  "doctor": "{{doctors.response.body.$.items[0]._id}}",
+  "start": "2026-12-14T10:00:00"
+}
+
+### All appointments on a day
+GET {{api}}/appointments?date=2026-12-14
+
+### The doctor's diary for a day
+GET {{api}}/doctors/{{doctors.response.body.$.items[0]._id}}/schedule?date=2026-12-14
+
+### A patient's appointments
+GET {{api}}/patients/{{newPatient.response.body.$._id}}/appointments
+
+### Reschedule (moves it, keeping the same length)
+PATCH {{api}}/appointments/{{booking.response.body.$._id}}
+Content-Type: application/json
+
+{ "start": "2026-12-14T11:30:00" }
+
+### Check the patient in
+PATCH {{api}}/appointments/{{booking.response.body.$._id}}
+Content-Type: application/json
+
+{ "status": "checked-in" }
+
+### Cancel
+POST {{api}}/appointments/{{booking.response.body.$._id}}/cancel
+Content-Type: application/json
+
+{ "reason": "Patient called to cancel" }

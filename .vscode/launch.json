@@ -6,6 +6,7 @@
       "type": "node",
       "request": "launch",
       "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env",
       "program": "${workspaceFolder}/src/index.js",
       "runtimeArgs": ["--watch"],
       "console": "integratedTerminal",
